@@ -37,17 +37,23 @@
       console.warn("[analytics] OpenPanel: clientId не заполнен в assets/config.js - трекер не подключён");
       return false;
     }
-    // Очередь-заглушка: события можно слать до загрузки основного скрипта.
+    // Очередь-заглушка из официального сниппета: события можно слать до загрузки SDK.
     window.op = window.op || function () {
-      (window.op.q = window.op.q || []).push(arguments);
-    };
-    loadScript(cfg.scriptUrl, { defer: "defer" });
+      var n = [];
+      return new Proxy(function () { arguments.length && n.push([].slice.call(arguments)); }, {
+        get: function (t, r) { return r === "q" ? n : function () { n.push([r].concat([].slice.call(arguments))); }; },
+        has: function (t, r) { return r === "q"; }
+      });
+    }();
+    // init обязан быть первым вызовом в очереди - SDK берёт из него настройки.
     window.op("init", {
+      apiUrl: cfg.apiUrl,
       clientId: cfg.clientId,
       trackScreenViews: true,
       trackOutgoingLinks: true,
       trackAttributes: true
     });
+    loadScript(cfg.scriptUrl, { defer: "defer" });
     return true;
   }
 

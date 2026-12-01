@@ -26,7 +26,7 @@
     <h1>Третий шаг воронки</h1>
     <p class="lead">
       Форма ничего не отправляет на сервер: данные остаются в браузере. Отправка - это только событие
-      <code>form_submit</code> со свойствами полей, затем редирект на страницу благодарности.
+      <code>lead_submit</code> со свойствами полей, затем редирект на страницу благодарности.
     </p>
 
     <form class="test-form" id="lead-form" novalidate>
@@ -48,7 +48,7 @@
       <textarea id="f-comment" name="comment" rows="3" placeholder="Пара слов - необязательно"></textarea>
 
       <div class="row">
-        <button class="btn primary" type="submit" id="btn-submit" data-event="button_click" data-button="submit_attempt">Отправить</button>
+        <button class="btn primary" type="submit" id="btn-submit" data-event="btn_click" data-button="submit_attempt">Отправить</button>
         <span class="hint">Нажимайте сколько нужно - это тест</span>
       </div>
     </form>
@@ -76,7 +76,7 @@
     e.preventDefault();
     var plan = document.getElementById("f-plan").value;
     var comment = document.getElementById("f-comment").value;
-    window.trackEvent("form_submit", {
+    window.trackEvent("lead_submit", {
       form: "lead",
       plan: plan,
       has_comment: comment.trim().length > 0

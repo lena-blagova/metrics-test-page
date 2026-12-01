@@ -8,12 +8,15 @@
 window.ANALYTICS_CONFIG = {
   rybbit: {
     enabled: true,
-    scriptUrl: "https://rybbit.dev.altcraft.com/api/script.js",
-    siteId: "REPLACE_RYBBIT_SITE_ID"
+    // трекер rybbit читает siteId из query-параметра скрипта
+    scriptUrl: "https://rybbit.dev.altcraft.com/api/script.js?siteId=9a88c083dabd",
+    siteId: "9a88c083dabd"
   },
   openpanel: {
     enabled: true,
-    scriptUrl: "https://openpanel.dev.altcraft.com/api/op.js",
-    clientId: "REPLACE_OPENPANEL_CLIENT_ID"
+    // op1.js отдаёт сам self-hosted инстанс, публичный CDN openpanel.dev не нужен
+    scriptUrl: "https://openpanel.dev.altcraft.com/op1.js",
+    apiUrl: "https://openpanel.dev.altcraft.com/api",
+    clientId: "be5cbb1d-b3f0-4069-b35f-df7d48b959bb"
   }
 };
