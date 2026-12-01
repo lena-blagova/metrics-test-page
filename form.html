@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тестовая страница аналитики - форма</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128202;</text></svg>">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">metrics<span>-test</span></div>
+    <span class="badge">тестовая страница</span>
+    <nav class="menu">
+      <a href="index.html" data-nav="home">Главная</a>
+      <a href="features.html" data-nav="features">Возможности</a>
+      <a href="form.html" data-nav="form">Форма</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h1>Третий шаг воронки</h1>
+    <p class="lead">
+      Форма ничего не отправляет на сервер: данные остаются в браузере. Отправка - это только событие
+      <code>form_submit</code> со свойствами полей, затем редирект на страницу благодарности.
+    </p>
+
+    <form class="test-form" id="lead-form" novalidate>
+      <label for="f-name">Имя</label>
+      <input type="text" id="f-name" name="name" placeholder="Как к вам обращаться" autocomplete="off">
+
+      <label for="f-email">Почта</label>
+      <input type="email" id="f-email" name="email" placeholder="name@example.com" autocomplete="off">
+
+      <label for="f-plan">Что интересует</label>
+      <select id="f-plan" name="plan">
+        <option value="onprem">On-premises</option>
+        <option value="cloud">Облако</option>
+        <option value="ai">ИИ-функции</option>
+        <option value="other">Другое</option>
+      </select>
+
+      <label for="f-comment">Комментарий</label>
+      <textarea id="f-comment" name="comment" rows="3" placeholder="Пара слов - необязательно"></textarea>
+
+      <div class="row">
+        <button class="btn primary" type="submit" id="btn-submit" data-event="button_click" data-button="submit_attempt">Отправить</button>
+        <span class="hint">Нажимайте сколько нужно - это тест</span>
+      </div>
+    </form>
+
+    <div class="debug" id="event-log">пока пусто</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Статическая страница для внутреннего теста систем аналитики. Персональные данные не собираются и никуда не уходят.</div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/analytics.js"></script>
+<script>
+  var form = document.getElementById("lead-form");
+  var started = false;
+
+  // Старт формы фиксируем один раз: первое взаимодействие с любым полем.
+  form.addEventListener("input", function () {
+    if (!started) { started = true; window.trackEvent("form_start", { form: "lead" }); }
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var plan = document.getElementById("f-plan").value;
+    var comment = document.getElementById("f-comment").value;
+    window.trackEvent("form_submit", {
+      form: "lead",
+      plan: plan,
+      has_comment: comment.trim().length > 0
+    });
+    // Небольшая пауза, чтобы события успели уйти до перехода.
+    setTimeout(function () { window.location.href = "thanks.html?plan=" + encodeURIComponent(plan); }, 400);
+  });
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-event]");
+    if (el) {
+      var props = { element_id: el.id || null, label: (el.textContent || "").trim().slice(0, 60) };
+      if (el.dataset.cta) props.cta = el.dataset.cta;
+      if (el.dataset.button) props.button = el.dataset.button;
+      window.trackEvent(el.dataset.event, props);
+    }
+    var nav = e.target.closest("[data-nav]");
+    if (nav) window.trackEvent("nav_click", { target: nav.dataset.nav });
+  });
+</script>
+</body>
+</html>

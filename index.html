@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тестовая страница аналитики - главная</title>
+<meta name="description" content="Публичная тестовая страница для проверки self-hosted систем продуктовой аналитики (Rybbit и OpenPanel).">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128202;</text></svg>">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">metrics<span>-test</span></div>
+    <span class="badge">тестовая страница</span>
+    <nav class="menu">
+      <a href="index.html" data-nav="home">Главная</a>
+      <a href="features.html" data-nav="features">Возможности</a>
+      <a href="form.html" data-nav="form">Форма</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h1>Публичная страница для сравнения аналитики</h1>
+    <p class="lead">
+      Одна и та же страница отправляет события в два self-hosted инструмента - Rybbit и OpenPanel.
+      Имена событий одинаковые, поэтому результаты видно в обоих дашбордах и можно сравнивать напрямую.
+    </p>
+    <div class="row">
+      <a class="btn primary" href="form.html" id="cta-primary" data-event="cta_click" data-cta="hero_primary">Оставить заявку</a>
+      <a class="btn ghost" href="features.html" id="cta-secondary" data-event="cta_click" data-cta="hero_secondary">Что внутри</a>
+      <button class="btn" id="btn-like" data-event="button_click" data-button="like">Полезно 👍 <span id="like-count">0</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Что здесь проверяется</h2>
+    <p class="hint" style="margin-bottom:20px">Воронка: просмотр главной → клик по CTA → отправка формы.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Просмотры страниц</h3>
+        <p>Каждая страница сайта - отдельный URL. Проверяем, что трекеры пишут адрес и заголовок страницы, а не только домен.</p>
+      </div>
+      <div class="card">
+        <h3>2. Кастомные события</h3>
+        <p>Клики по кнопкам, копирование промокода, старт и отправка формы - с одинаковыми именами в обоих инструментах.</p>
+      </div>
+      <div class="card">
+        <h3>3. Воронка и свойства</h3>
+        <p>События несут свойства: страница, источник перехода, метка кнопки. Нужно, чтобы воронка строилась без ручной склейки.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="promo">
+  <div class="wrap">
+    <h2>Промокод</h2>
+    <p class="hint" style="margin-bottom:16px">Копирование - отдельное событие <code>promo_copy</code>.</p>
+    <div class="promo">
+      <code id="promo-code">ANALYTICS2026</code>
+      <button class="btn" id="btn-copy" data-event="promo_copy" data-button="copy_promo">Скопировать</button>
+      <span class="hint" id="copy-status"></span>
+    </div>
+  </div>
+</section>
+
+<section id="debug">
+  <div class="wrap">
+    <h2>Лог событий на странице</h2>
+    <p class="hint">Что уходит в трекеры прямо сейчас - без похода в дашборды. Служебный блок, на реальном сайте не нужен.</p>
+    <div class="debug" id="event-log">пока пусто</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Статическая страница для внутреннего теста систем аналитики. Персональные данные не собираются,
+    форма ничего не отправляет на сервер.
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/analytics.js"></script>
+<script>
+  // Клики и навигация. Значения data-event/data-cta/data-button уходят как свойства события.
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-event]");
+    if (el) {
+      var props = { element_id: el.id || null, label: (el.textContent || "").trim().slice(0, 60) };
+      if (el.dataset.cta) props.cta = el.dataset.cta;
+      if (el.dataset.button) props.button = el.dataset.button;
+      window.trackEvent(el.dataset.event, props);
+    }
+    var nav = e.target.closest("[data-nav]");
+    if (nav) window.trackEvent("nav_click", { target: nav.dataset.nav });
+  });
+
+  // Кнопка "Полезно": счётчик для наглядности.
+  var likes = 0;
+  var likeBtn = document.getElementById("btn-like");
+  if (likeBtn) likeBtn.addEventListener("click", function () {
+    likes += 1;
+    document.getElementById("like-count").textContent = likes;
+  });
+
+  // Копирование промокода.
+  var copyBtn = document.getElementById("btn-copy");
+  if (copyBtn) copyBtn.addEventListener("click", function () {
+    var code = document.getElementById("promo-code").textContent;
+    var status = document.getElementById("copy-status");
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).then(function () {
+        status.textContent = "скопировано";
+      }, function () {
+        status.textContent = "браузер не дал доступ к буферу";
+      });
+    } else {
+      status.textContent = "буфер обмена недоступен";
+    }
+  });
+</script>
+</body>
+</html>

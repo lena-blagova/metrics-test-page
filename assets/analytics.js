@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Отправка событий в оба трекера одной строкой.
+   Имена событий и набор свойств намеренно одинаковые: так проще сравнивать
+   инструменты между собой на одних и тех же данных.
+   ========================================================================== */
+(function () {
+  var fired = [];
+
+  function isSet(v) {
+    return typeof v === "string" && v.length > 0 && v.indexOf("REPLACE_") !== 0;
+  }
+
+  function loadScript(src, attrs) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) { s.setAttribute(k, attrs[k]); });
+    }
+    document.head.appendChild(s);
+    return s;
+  }
+
+  function initRybbit(cfg) {
+    if (!cfg.enabled) return false;
+    if (!isSet(cfg.siteId)) {
+      console.warn("[analytics] Rybbit: siteId не заполнен в assets/config.js - трекер не подключён");
+      return false;
+    }
+    loadScript(cfg.scriptUrl, { "data-site-id": cfg.siteId, defer: "defer" });
+    return true;
+  }
+
+  function initOpenPanel(cfg) {
+    if (!cfg.enabled) return false;
+    if (!isSet(cfg.clientId)) {
+      console.warn("[analytics] OpenPanel: clientId не заполнен в assets/config.js - трекер не подключён");
+      return false;
+    }
+    // Очередь-заглушка: события можно слать до загрузки основного скрипта.
+    window.op = window.op || function () {
+      (window.op.q = window.op.q || []).push(arguments);
+    };
+    loadScript(cfg.scriptUrl, { defer: "defer" });
+    window.op("init", {
+      clientId: cfg.clientId,
+      trackScreenViews: true,
+      trackOutgoingLinks: true,
+      trackAttributes: true
+    });
+    return true;
+  }
+
+  var cfg = window.ANALYTICS_CONFIG || {};
+  var rybbitOn = initRybbit(cfg.rybbit || {});
+  var openpanelOn = initOpenPanel(cfg.openpanel || {});
+
+  // Единая отправка события в оба инструмента.
+  // name - snake_case, одинаковый в обоих дашбордах; props - плоский объект.
+  function track(name, props) {
+    var p = props || {};
+    p.page_path = window.location.pathname;
+    p.page_url = window.location.href;
+    p.page_title = document.title;
+
+    try {
+      if (rybbitOn && window.rybbit && typeof window.rybbit.event === "function") {
+        window.rybbit.event(name, p);
+      }
+    } catch (e) { console.warn("[analytics] Rybbit error:", e); }
+
+    try {
+      if (openpanelOn && typeof window.op === "function") {
+        window.op("track", name, p);
+      }
+    } catch (e) { console.warn("[analytics] OpenPanel error:", e); }
+
+    fired.push({ name: name, props: p, at: new Date().toISOString() });
+    renderDebug();
+  }
+
+  // Видимый лог событий - чтобы глазами проверять, что уходит со страницы,
+  // не открывая дашборды. Скрывается кнопкой.
+  function renderDebug() {
+    var box = document.getElementById("event-log");
+    if (!box) return;
+    box.textContent = fired.length
+      ? fired.slice(-12).map(function (e) {
+          return e.at.slice(11, 19) + "  " + e.name + "  " + JSON.stringify(e.props);
+        }).join("\n")
+      : "пока пусто";
+  }
+
+  window.trackEvent = track;
+  window.addEventListener("load", renderDebug);
+})();

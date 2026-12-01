@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тестовая страница аналитики - возможности</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128202;</text></svg>">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">metrics<span>-test</span></div>
+    <span class="badge">тестовая страница</span>
+    <nav class="menu">
+      <a href="index.html" data-nav="home">Главная</a>
+      <a href="features.html" data-nav="features">Возможности</a>
+      <a href="form.html" data-nav="form">Форма</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h1>Второй раздел</h1>
+    <p class="lead">
+      Отдельный URL нужен, чтобы проверить, что просмотры страниц считаются по адресу, а не схлопываются
+      в один "просмотр сайта". Здесь же - клики по кнопкам с разными свойствами.
+    </p>
+    <div class="row">
+      <button class="btn" data-event="button_click" data-button="feature_one">Кнопка А</button>
+      <button class="btn" data-event="button_click" data-button="feature_two">Кнопка Б</button>
+      <button class="btn" data-event="button_click" data-button="feature_three">Кнопка В</button>
+      <a class="btn primary" href="form.html" data-event="cta_click" data-cta="features_to_form">Перейти к форме</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Зачем два инструмента на одной странице</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Rybbit</h3>
+        <p>Лёгкий self-hosted счётчик: простая установка в один контейнер, минимум сущностей, быстрый старт.</p>
+      </div>
+      <div class="card">
+        <h3>OpenPanel</h3>
+        <p>Больше похож на продуктовую аналитику: воронки, профили пользователей, работа с событиями и свойствами.</p>
+      </div>
+      <div class="card">
+        <h3>Что сравниваем</h3>
+        <p>Совпадают ли цифры, хватает ли воронок и свойств, насколько тяжело ставить и сопровождать он-прем.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="debug">
+  <div class="wrap">
+    <h2>Лог событий на странице</h2>
+    <p class="hint">Служебный блок для проверки без дашбордов.</p>
+    <div class="debug" id="event-log">пока пусто</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Статическая страница для внутреннего теста систем аналитики.</div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/analytics.js"></script>
+<script>
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-event]");
+    if (el) {
+      var props = { element_id: el.id || null, label: (el.textContent || "").trim().slice(0, 60) };
+      if (el.dataset.cta) props.cta = el.dataset.cta;
+      if (el.dataset.button) props.button = el.dataset.button;
+      window.trackEvent(el.dataset.event, props);
+    }
+    var nav = e.target.closest("[data-nav]");
+    if (nav) window.trackEvent("nav_click", { target: nav.dataset.nav });
+  });
+</script>
+</body>
+</html>
