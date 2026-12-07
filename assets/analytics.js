@@ -54,7 +54,12 @@
       trackAttributes: true,
       // Session Replay: SDK сам подтягивает op1-replay.js рядом со своим скриптом
       // и шлёт записи в /api/track с типом replay.
-      sessionReplay: { enabled: true }
+      sessionReplay: {
+        enabled: true,
+        // На self-hosted инстансе op1-replay.js не выложен, поэтому берём модуль
+        // из репозитория (assets/op1-replay.js) - версия SDK 1.3.4.
+        scriptUrl: "https://lena-blagova.github.io/metrics-test-page/assets/op1-replay.js"
+      }
     });
     loadScript(cfg.scriptUrl, { defer: "defer" });
     return true;
