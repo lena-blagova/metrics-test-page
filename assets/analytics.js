@@ -51,7 +51,10 @@
       clientId: cfg.clientId,
       trackScreenViews: true,
       trackOutgoingLinks: true,
-      trackAttributes: true
+      trackAttributes: true,
+      // Session Replay: SDK сам подтягивает op1-replay.js рядом со своим скриптом
+      // и шлёт записи в /api/track с типом replay.
+      sessionReplay: { enabled: true }
     });
     loadScript(cfg.scriptUrl, { defer: "defer" });
     return true;
